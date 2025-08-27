@@ -1,0 +1,26 @@
+/*Criar uma trigger que registre em uma tabela de log quando um item for deletado*/
+
+
+CREATE TABLE ITEM_EXCLUIDO(
+	CODPROD_EXC INT,
+	NUNOTA_EXC INT
+);
+
+
+
+CREATE TRIGGER TRG_DLT_TGFITE_LOG_ITEM
+ON TGFITE
+AFTER DELETE
+AS
+BEGIN
+	
+	IF EXISTS (SELECT PENDENTE FROM TGFCAB WHERE PENDENTE = 'N')
+		BEGIN
+			ROLLBACK TRANSACTION;
+			THROW 50000, 'Pedido já foi confirmado, não poderá excluir o item', 1;
+		END
+	ELSE 
+		INSERT INTO ITEM_EXCLUIDO(CODPROD_EXC, NUNOTA_EXC)
+		SELECT CODPROD, NUNOTA 
+		FROM DELETED 
+END;
